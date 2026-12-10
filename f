@@ -4850,11 +4850,33 @@ function getRandomArray(arr, num) {
     }
     return shuffled.slice(-num);
 }
-
 function imgDec(key, iv, a, b) {
-    if (!b) {
-        b = 'PKCS5Padding';
-    }
+    return $.toString((key, iv, a, b) => {
+        a = a || 'AES';
+        b = b || 'PKCS5Padding';
+        var mode = iv ? 'CBC' : 'ECB';
+        var javaImport = new JavaImporter();
+        javaImport.importPackage(
+            Packages.com.example.hikerview.utils,
+            Packages.java.lang,
+            Packages.java.security,
+            Packages.javax.crypto,
+            Packages.javax.crypto.spec
+        );
+        with(javaImport) {
+            let bytes = FileUtil.toBytes(input);
+            let secretKeySpec = new SecretKeySpec(String(key).getBytes("UTF-8"), a);
+            let cipher = Cipher.getInstance(a + "/" + mode + "/" + b);
+            if (mode === "ECB") cipher.init(2, secretKeySpec);
+            else cipher.init(2, secretKeySpec, new IvParameterSpec(String(iv).getBytes("UTF-8")));
+            return FileUtil.toInputStream(cipher.doFinal(bytes));
+        }
+    }, key, iv, a, b);
+}
+/*function imgDec(key, iv, a, b) {
+    a=a||'AES';
+    b =b|| 'PKCS7Padding';
+    var mode = iv ? 'CBC' : 'ECB';
     var sss = `
             function imgDecrypt() {
                 var javaImport = new JavaImporter();
@@ -4864,28 +4886,26 @@ function imgDec(key, iv, a, b) {
                     Packages.java.security,
                     Packages.java.util,
                     Packages.java.io,
-                    Packages.java.text,
                     Packages.javax.crypto,
                     Packages.javax.crypto.spec,
                 );
                 with(javaImport) {
                     let bytes = FileUtil.toBytes(input);
                     function decryptData(bArr) {
-		    if(/B@/.test("${key}")){
-      			var secretKeySpec = new SecretKeySpec(String("${key}"), "${a}");
-                    	var ivParameterSpec = new IvParameterSpec(String("${iv}"));
-		    }else{
-		    	var secretKeySpec = new SecretKeySpec(String("${key}").getBytes(), "${a}");
-                    	var ivParameterSpec = new IvParameterSpec(String("${iv}").getBytes());
-		     }
-                    	var cipher = Cipher.getInstance("${a}"+"/CBC/"+"${b}");
-                    	cipher.init(2, secretKeySpec, ivParameterSpec);
-                   	 return cipher.doFinal(bArr);
+                        var secretKeySpec = new SecretKeySpec(String("${key}").getBytes("UTF-8"), "${a}");
+                        var cipher = Cipher.getInstance("${a}/${mode}/${b}");
+                        if ("${mode}" === "ECB") {
+                            cipher.init(2, secretKeySpec);
+                        } else {
+                            var ivParameterSpec = new IvParameterSpec(String("${iv}").getBytes("UTF-8"));
+                            cipher.init(2, secretKeySpec, ivParameterSpec);
+                        }
+                        return cipher.doFinal(bArr);
                     }
                     bytes = decryptData(bytes);
                     return FileUtil.toInputStream(bytes);
                 }
-            }                    
+            }
         `;
     putVar('sss', sss);
     var imgdec = $.toString(() => {
@@ -4894,7 +4914,7 @@ function imgDec(key, iv, a, b) {
     });
     putVar('imgdec', imgdec);
     return imgdec;
-}
+}*/
 
 function en(key, iv, data, mode, encoding) {
     eval(getCryptoJS());
