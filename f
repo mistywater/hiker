@@ -2954,6 +2954,7 @@ function getArrayFromUrl(url) {
     if (!url) url = 'https://moe.jitsu.top/img/?sort=setu&type=json&num=50&size=m_fill,w_480,h_640';
     let arr = [];
     let html = fetchPC(url);
+	if(!html) return [];
     if (html.startsWith('{') || html.startsWith('[')) {
         let json = JSON.parse(html);
         if (Array.isArray(json)) {
