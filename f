@@ -2058,10 +2058,9 @@ function toerji(item, jkdata) {
         return item;
     }
 }
-
+let PinyinMatch = $.require("https://cdn.jsdelivr.net/npm/pinyin-match@1.2.8/dist/main.min.js");
 function searchByPinyin(keyword, list) {
     //"https://cdn.jsdelivr.net/npm/pinyin-match@1.2.8/dist/main.min.js"
-    let PinyinMatch = $.require("https://gitee.com/mistywater/hiker_info/raw/master/main.min.js")
     if (!list) {
         let jkfile = "hiker://files/rules/Src/juyue/jiekou.json";
         list = JSON.parse(readFile(jkfile));
@@ -2954,7 +2953,7 @@ function getArrayFromUrl(url) {
     if (!url) url = 'https://moe.jitsu.top/img/?sort=setu&type=json&num=50&size=m_fill,w_480,h_640';
     let arr = [];
     let html = fetchPC(url);
-	if(!html) return [];
+    if(!html) return [];
     if (html.startsWith('{') || html.startsWith('[')) {
         let json = JSON.parse(html);
         if (Array.isArray(json)) {
